@@ -53,10 +53,10 @@ export default function LoginPage() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-slate-900">
-              Portal Kontrol Presensi
+              CN Presensi
             </h1>
             <p className="text-xs text-slate-500">
-              System Custodian &amp; Field Coordinator
+              Portal Kontrol Presensi • Super Admin &amp; Admin Web
             </p>
           </div>
         </div>
