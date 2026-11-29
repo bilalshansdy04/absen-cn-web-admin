@@ -8,6 +8,8 @@ import {
   ClipboardList,
   Trash2,
   Users,
+  UserCheck,
+  Bell,
   Images,
   Send,
   LogOut,
@@ -46,6 +48,8 @@ export function AdminShell({
     { href: "/dashboard", label: "Beranda", icon: LayoutDashboard },
     { href: "/logs", label: "Log Kehadiran", icon: ClipboardList },
     { href: "/users", label: "Manajemen Akun", icon: Users },
+    { href: "/name-requests", label: "Pengajuan Nama", icon: UserCheck },
+    { href: "/notifications", label: "Pemberitahuan", icon: Bell },
     { href: "/gallery", label: "Galeri Foto", icon: Images },
     ...(user.role_code === "sys_custodian"
       ? [

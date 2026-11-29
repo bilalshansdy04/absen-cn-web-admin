@@ -1,0 +1,15 @@
+import { AdminShell } from "@/components/AdminShell";
+import { NameRequestsClient } from "@/components/NameRequestsClient";
+import { requireAdminPageSession } from "@/lib/session";
+
+export const dynamic = "force-dynamic";
+
+export default async function NameRequestsPage() {
+  const user = await requireAdminPageSession();
+
+  return (
+    <AdminShell user={user}>
+      <NameRequestsClient />
+    </AdminShell>
+  );
+}

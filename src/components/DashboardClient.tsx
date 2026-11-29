@@ -14,6 +14,8 @@ import {
   ArrowRight,
   CalendarDays,
   LogIn,
+  UserCheck,
+  Bell,
 } from "lucide-react";
 import type { AdminSessionUser } from "./AdminShell";
 
@@ -157,6 +159,20 @@ export function DashboardClient({
       desc: "Kelola akun, edit profil, reset sandi & histori per akun",
       icon: Users,
       color: "bg-sky-50 text-sky-700",
+    },
+    {
+      href: "/name-requests",
+      title: "Pengajuan Nama",
+      desc: "Setujui (ACC) atau tolak pengajuan perubahan nama dari mobile",
+      icon: UserCheck,
+      color: "bg-teal-50 text-teal-700",
+    },
+    {
+      href: "/notifications",
+      title: "Pemberitahuan & Broadcast",
+      desc: "Kirim pesan ke semua pekerja atau pengguna terpilih",
+      icon: Bell,
+      color: "bg-violet-50 text-violet-700",
     },
     {
       href: "/gallery",
