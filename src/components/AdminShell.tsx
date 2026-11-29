@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -35,6 +36,11 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+
+  useEffect(() => {
+    setNavigatingTo(null);
+  }, [pathname]);
 
   const navItems = [
     { href: "/dashboard", label: "Beranda", icon: LayoutDashboard },
@@ -63,10 +69,8 @@ export function AdminShell({
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="font-bold text-sm truncate">Presensi Admin</div>
-            <div className="text-xs text-slate-400 truncate">
-              Zero-Cost Architecture
-            </div>
+            <div className="font-bold text-sm truncate">CN Presensi</div>
+            <div className="text-xs text-slate-400 truncate">Admin Portal</div>
           </div>
         </div>
 
@@ -74,18 +78,32 @@ export function AdminShell({
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
+            const isLoadingTarget = navigatingTo === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+                onClick={() => {
+                  if (pathname !== item.href) {
+                    setNavigatingTo(item.href);
+                  }
+                }}
+                className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
                   active
                     ? "bg-emerald-600 text-white"
                     : "text-slate-300 hover:bg-slate-800 hover:text-white"
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex items-center gap-3 min-w-0">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {isLoadingTarget && (
+                  <progress
+                    aria-label={`Memuat ${item.label}`}
+                    className="loading-spinner loading-spinner-sm shrink-0"
+                  />
+                )}
               </Link>
             );
           })}
@@ -110,7 +128,21 @@ export function AdminShell({
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 bg-slate-50 p-4 md:p-8">
+      <main className="flex-1 min-w-0 bg-slate-50 p-4 md:p-8 relative">
+        {navigatingTo && (
+          <div
+            aria-live="polite"
+            className="fixed md:absolute inset-0 z-30 bg-slate-50/75 backdrop-blur-[1px] flex flex-col items-center justify-center gap-3"
+          >
+            <progress
+              aria-label="Memuat halaman"
+              className="loading-spinner"
+            />
+            <span className="text-xs font-semibold text-slate-600">
+              Memuat halaman...
+            </span>
+          </div>
+        )}
         <div className="max-w-7xl mx-auto w-full">{children}</div>
       </main>
     </div>
