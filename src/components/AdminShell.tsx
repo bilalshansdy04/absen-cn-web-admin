@@ -129,24 +129,33 @@ export function AdminShell({
       </aside>
 
       <div className="flex-1 min-w-0 relative flex flex-col md:h-screen md:overflow-hidden bg-slate-50">
-        {navigatingTo && (
-          <div
-            aria-live="polite"
-            className="absolute inset-0 z-30 bg-slate-50/80 backdrop-blur-[1px] flex flex-col items-center justify-center gap-3"
-          >
-            <progress
-              aria-label="Memuat halaman"
-              className="loading-spinner"
-            />
-            <span className="text-xs font-semibold text-slate-600">
-              Memuat halaman...
-            </span>
-          </div>
-        )}
         <main className="flex-1 min-w-0 overflow-y-auto p-4 md:p-8">
           <div className="max-w-7xl mx-auto w-full">{children}</div>
         </main>
       </div>
+
+      {navigatingTo && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-live="polite"
+          aria-label="Memuat halaman"
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 px-8 py-6 flex flex-col items-center gap-3 min-w-[220px]">
+            <progress
+              aria-label="Memuat halaman"
+              className="loading-spinner"
+            />
+            <div className="text-sm font-bold text-slate-900">
+              Memuat Halaman...
+            </div>
+            <div className="text-xs text-slate-500">
+              Mohon tunggu sebentar
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
