@@ -87,6 +87,36 @@ test.describe.serial("Web Admin E2E Flow", () => {
     await expect(page.getByText("Total Hari Hadir")).toBeVisible();
   });
 
+  test("Super Admin can open Name Requests and send Broadcast Notification", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByPlaceholder("Contoh: CUST-001").fill("CUST-001");
+    await page.getByPlaceholder("Masukkan kata sandi").fill("Custodian123");
+    await page.getByRole("button", { name: "Masuk ke Dashboard" }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    await page.getByRole("link", { name: "Pengajuan Nama" }).first().click();
+    await expect(page).toHaveURL(/\/name-requests/);
+    await expect(
+      page.getByRole("heading", { name: "Konfirmasi Pengajuan Nama" })
+    ).toBeVisible();
+
+    await page.getByRole("link", { name: "Pemberitahuan" }).first().click();
+    await expect(page).toHaveURL(/\/notifications/);
+    await page
+      .getByPlaceholder("Contoh: Jadwal Briefing Lapangan")
+      .fill("Briefing Pagi");
+    await page
+      .getByPlaceholder("Tulis pesan pemberitahuan untuk pekerja...")
+      .fill("Kumpul di pos utama pukul 07:30 WIB.");
+    await page.getByRole("button", { name: "Kirim Broadcast" }).click();
+    await expect(
+      page.getByText(/Broadcast pemberitahuan berhasil dikirim/i)
+    ).toBeVisible();
+    await expect(page.getByText("Briefing Pagi")).toBeVisible();
+  });
+
   test("Super Admin can configure Telegram Bot & Channel settings", async ({
     page,
   }) => {
