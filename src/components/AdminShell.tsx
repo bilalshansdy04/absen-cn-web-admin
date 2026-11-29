@@ -62,8 +62,8 @@ export function AdminShell({
   }
 
   return (
-    <div className="min-h-screen w-full bg-slate-50 flex flex-col md:flex-row">
-      <aside className="w-full md:w-64 bg-slate-900 text-slate-100 flex flex-col shrink-0">
+    <div className="min-h-screen md:h-screen md:overflow-hidden w-full bg-slate-50 flex flex-col md:flex-row">
+      <aside className="w-full md:w-64 md:h-screen md:overflow-y-auto bg-slate-900 text-slate-100 flex flex-col shrink-0">
         <div className="p-5 border-b border-slate-800 flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0">
             <ShieldCheck className="w-5 h-5" />
@@ -128,11 +128,11 @@ export function AdminShell({
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 bg-slate-50 p-4 md:p-8 relative">
+      <div className="flex-1 min-w-0 relative flex flex-col md:h-screen md:overflow-hidden bg-slate-50">
         {navigatingTo && (
           <div
             aria-live="polite"
-            className="fixed md:absolute inset-0 z-30 bg-slate-50/75 backdrop-blur-[1px] flex flex-col items-center justify-center gap-3"
+            className="absolute inset-0 z-30 bg-slate-50/80 backdrop-blur-[1px] flex flex-col items-center justify-center gap-3"
           >
             <progress
               aria-label="Memuat halaman"
@@ -143,8 +143,10 @@ export function AdminShell({
             </span>
           </div>
         )}
-        <div className="max-w-7xl mx-auto w-full">{children}</div>
-      </main>
+        <main className="flex-1 min-w-0 overflow-y-auto p-4 md:p-8">
+          <div className="max-w-7xl mx-auto w-full">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }
