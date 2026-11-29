@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureDb } from "@/lib/db";
-import { ALL_ROLE_CODES, requireRole } from "@/lib/auth";
+import { ALL_ROLE_CODES, requireRole, ROLE_LABELS } from "@/lib/auth";
 import { getAttendanceDateString, getWibIsoString } from "@/lib/time";
 
 export async function GET(req: NextRequest) {
@@ -14,15 +14,33 @@ export async function GET(req: NextRequest) {
   const todayDate = getAttendanceDateString(now);
   const db = await ensureDb();
 
-  const res = await db.execute({
-    sql: `SELECT id, attendance_date, check_in_at, check_in_lat, check_in_lng, check_in_address, check_in_tg_file_id,
-                 check_out_at, check_out_lat, check_out_lng, check_out_address, check_out_tg_file_id
-          FROM attendance_logs
-          WHERE user_id = ?
-          ORDER BY attendance_date DESC
-          LIMIT ?`,
-    args: [auth.user.id, limit],
-  });
+  const [res, unreadRes] = await Promise.all([
+    db.execute({
+      sql: `SELECT id, attendance_date, check_in_at, check_in_lat, check_in_lng, check_in_address, check_in_tg_file_id,
+                   check_out_at, check_out_lat, check_out_lng, check_out_address, check_out_tg_file_id
+            FROM attendance_logs
+            WHERE user_id = ?
+            ORDER BY attendance_date DESC
+            LIMIT ?`,
+      args: [auth.user.id, limit],
+    }),
+    db.execute({
+      sql: `SELECT COUNT(*) as cnt
+            FROM notifications n
+            WHERE (
+              n.target_type = 'ALL'
+              OR EXISTS (
+                SELECT 1 FROM notification_targets nt
+                WHERE nt.notification_id = n.id AND nt.user_id = ?
+              )
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM notification_reads nr
+              WHERE nr.notification_id = n.id AND nr.user_id = ?
+            )`,
+      args: [auth.user.id, auth.user.id],
+    }),
+  ]);
 
   const history = res.rows.map((r) => ({
     id: String(r.id),
@@ -57,5 +75,13 @@ export async function GET(req: NextRequest) {
     status,
     today_log: todayLog,
     history,
+    unread_notifications_count: Number(unreadRes.rows[0]?.cnt ?? 0),
+    user: {
+      id: auth.user.id,
+      employee_code: auth.user.employee_code,
+      full_name: auth.user.full_name,
+      role_code: auth.user.role_code,
+      role_label: ROLE_LABELS[auth.user.role_code],
+    },
   });
 }

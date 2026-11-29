@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ensureDb } from "@/lib/db";
 import { getAuthUser, ROLE_LABELS } from "@/lib/auth";
 import { getWibIsoString } from "@/lib/time";
 
@@ -8,11 +9,30 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Tidak terautentikasi." }, { status: 401 });
   }
 
+  const db = await ensureDb();
+  const unreadRes = await db.execute({
+    sql: `SELECT COUNT(*) as cnt
+          FROM notifications n
+          WHERE (
+            n.target_type = 'ALL'
+            OR EXISTS (
+              SELECT 1 FROM notification_targets nt
+              WHERE nt.notification_id = n.id AND nt.user_id = ?
+            )
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM notification_reads nr
+            WHERE nr.notification_id = n.id AND nr.user_id = ?
+          )`,
+    args: [user.id, user.id],
+  });
+
   return NextResponse.json({
     user: {
       ...user,
       role_label: ROLE_LABELS[user.role_code],
     },
+    unread_notifications_count: Number(unreadRes.rows[0]?.cnt ?? 0),
     server_time_wib: getWibIsoString(),
   });
 }

@@ -88,6 +88,47 @@ export async function ensureDb(): Promise<Client> {
           updated_by TEXT,
           updated_at TEXT NOT NULL DEFAULT (datetime('now'))
         );
+
+        CREATE TABLE IF NOT EXISTS name_change_requests (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL REFERENCES users(id),
+          old_name TEXT NOT NULL,
+          requested_name TEXT NOT NULL,
+          reason TEXT,
+          status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+          admin_note TEXT,
+          reviewed_by TEXT,
+          reviewed_at TEXT,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_name_req_user ON name_change_requests(user_id, created_at);
+        CREATE INDEX IF NOT EXISTS idx_name_req_status ON name_change_requests(status, created_at);
+
+        CREATE TABLE IF NOT EXISTS notifications (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          message TEXT NOT NULL,
+          category TEXT NOT NULL DEFAULT 'INFO' CHECK (category IN ('INFO', 'REMINDER', 'IMPORTANT', 'NAME_CHANGE')),
+          target_type TEXT NOT NULL CHECK (target_type IN ('ALL', 'SELECTED')),
+          created_by TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_notifications_created ON notifications(created_at);
+
+        CREATE TABLE IF NOT EXISTS notification_targets (
+          notification_id TEXT NOT NULL REFERENCES notifications(id),
+          user_id TEXT NOT NULL REFERENCES users(id),
+          PRIMARY KEY (notification_id, user_id)
+        );
+
+        CREATE TABLE IF NOT EXISTS notification_reads (
+          notification_id TEXT NOT NULL REFERENCES notifications(id),
+          user_id TEXT NOT NULL REFERENCES users(id),
+          read_at TEXT NOT NULL DEFAULT (datetime('now')),
+          PRIMARY KEY (notification_id, user_id)
+        );
       `);
 
       // Safe migration for existing databases adding deleted_at to users
