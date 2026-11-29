@@ -25,7 +25,7 @@ test.describe.serial("Web Admin E2E Flow", () => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login/);
     await expect(
-      page.getByRole("heading", { name: "Portal Kontrol Presensi" })
+      page.getByRole("heading", { name: "CN Presensi" })
     ).toBeVisible();
   });
 
@@ -47,6 +47,7 @@ test.describe.serial("Web Admin E2E Flow", () => {
     await page.getByRole("button", { name: "Simpan Kata Sandi Baru" }).click();
 
     await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.getByText("Kalender Presensi Bulanan")).toBeVisible();
     await expect(page.getByText("Quick Access")).toBeVisible();
     await expect(page.getByText("Total Pekerja Aktif")).toBeVisible();
   });
