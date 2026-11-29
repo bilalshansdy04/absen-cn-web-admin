@@ -93,7 +93,6 @@ export function DashboardClient({
   const [calDays, setCalDays] = useState<Record<string, CalendarDayData>>({});
   const [calLoading, setCalLoading] = useState(true);
   const [pinnedDate, setPinnedDate] = useState<string>(todayDate);
-  const [hoveredDate, setHoveredDate] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -131,7 +130,7 @@ export function DashboardClient({
     loadCalendar();
   }, [calYear, calMonth]);
 
-  const activeDate = hoveredDate || pinnedDate;
+  const activeDate = pinnedDate;
   const activeDayData = calDays[activeDate] || {
     count: 0,
     checkIns: [],
@@ -256,8 +255,8 @@ export function DashboardClient({
                 Kalender Presensi Bulanan
               </h2>
               <p className="text-xs text-slate-500">
-                Sorot atau klik tanggal untuk melihat daftar Check-In (kiri) dan
-                Check-Out (kanan)
+                Klik tanggal untuk melihat daftar Check-In (kiri) dan Check-Out
+                (kanan)
               </p>
             </div>
           </div>
@@ -331,10 +330,6 @@ export function DashboardClient({
                     <button
                       key={dateStr}
                       type="button"
-                      onMouseEnter={() => setHoveredDate(dateStr)}
-                      onMouseLeave={() => setHoveredDate(null)}
-                      onFocus={() => setHoveredDate(dateStr)}
-                      onBlur={() => setHoveredDate(null)}
                       onClick={() => setPinnedDate(dateStr)}
                       className={`h-16 p-1.5 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ${
                         isActive
@@ -376,7 +371,7 @@ export function DashboardClient({
             <div className="flex items-center justify-between mb-3">
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  {hoveredDate ? "Pratinjau Sorotan" : "Tanggal Dipilih"}
+                  Tanggal Dipilih
                 </div>
                 <div className="text-sm font-bold text-slate-900">
                   {activeDate} • {activeDayData.count} Hadir
