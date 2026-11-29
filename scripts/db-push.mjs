@@ -77,12 +77,7 @@ const count = Number(existing.rows[0]?.cnt ?? 0);
 if (count === 0) {
   const seedCode = (env.SEED_CUSTODIAN_CODE || "CUST-001").trim().toUpperCase();
   const seedName = (env.SEED_CUSTODIAN_NAME || "System Custodian").trim();
-  const digits = seedCode.replace(/\D/g, "");
-  const suffix =
-    digits.length > 0
-      ? digits.slice(-4)
-      : seedCode.replace(/[^a-zA-Z0-9]/g, "").slice(-4).padStart(4, "0");
-  const defaultPass = `Presensi#${suffix}`;
+  const defaultPass = "jatim123";
   const hash = await bcrypt.hash(defaultPass, 10);
 
   await db.execute({

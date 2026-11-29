@@ -34,7 +34,7 @@ test.describe.serial("Web Admin E2E Flow", () => {
   }) => {
     await page.goto("/login");
     await page.getByPlaceholder("Contoh: CUST-001").fill("CUST-001");
-    await page.getByPlaceholder("Masukkan kata sandi").fill("Presensi#001");
+    await page.getByPlaceholder("Masukkan kata sandi").fill("jatim123");
     await page.getByRole("button", { name: "Masuk ke Dashboard" }).click();
 
     await expect(page).toHaveURL(/\/change-password/);
@@ -72,14 +72,14 @@ test.describe.serial("Web Admin E2E Flow", () => {
     await page.getByPlaceholder("Budi Santoso").fill("Budi Lapangan");
     await roleSelect.selectOption("fld_member");
     await page.getByRole("button", { name: "Buat Akun" }).click();
-    await expect(page.getByText(/Presensi#014/)).toBeVisible();
+    await expect(page.getByText(/jatim123/)).toBeVisible();
 
     // Create Admin Web (Web)
     await page.getByPlaceholder(/MBR-014|CHK-001/).fill("WEB-002");
     await page.getByPlaceholder("Budi Santoso").fill("Siti Admin Web");
     await roleSelect.selectOption("web_admin");
     await page.getByRole("button", { name: "Buat Akun" }).click();
-    await expect(page.getByText(/Presensi#002/)).toBeVisible();
+    await expect(page.getByText(/jatim123/)).toBeVisible();
 
     // Open Histori Per Akun for CHK-014
     await page.getByRole("link", { name: "Histori", exact: true }).first().click();
@@ -116,7 +116,7 @@ test.describe.serial("Web Admin E2E Flow", () => {
   }) => {
     await page.goto("/login");
     await page.getByPlaceholder("Contoh: CUST-001").fill("WEB-002");
-    await page.getByPlaceholder("Masukkan kata sandi").fill("Presensi#002");
+    await page.getByPlaceholder("Masukkan kata sandi").fill("jatim123");
     await page.getByRole("button", { name: "Masuk ke Dashboard" }).click();
 
     await expect(page).toHaveURL(/\/change-password/);

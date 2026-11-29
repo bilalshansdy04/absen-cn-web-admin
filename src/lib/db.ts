@@ -17,13 +17,8 @@ export function getDb(): Client {
   return clientInstance;
 }
 
-export function getDefaultPassword(employeeCode: string): string {
-  const digits = employeeCode.replace(/\D/g, "");
-  if (digits.length > 0) {
-    return `Presensi#${digits.slice(-4)}`;
-  }
-  const cleaned = employeeCode.replace(/[^a-zA-Z0-9]/g, "");
-  return `Presensi#${cleaned.slice(-4).padStart(4, "0")}`;
+export function getDefaultPassword(_employeeCode?: string): string {
+  return "jatim123";
 }
 
 export async function ensureDb(): Promise<Client> {
