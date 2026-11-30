@@ -46,17 +46,22 @@ export async function GET(req: NextRequest) {
 
   const db = await ensureDb();
   const search = (req.nextUrl.searchParams.get("q") || "").trim().toLowerCase();
+  const showDeleted = req.nextUrl.searchParams.get("deleted") === "true";
 
-  let sql = `SELECT id, employee_code, full_name, role_code, is_first_login, is_active, created_by, created_at
+  let sql = `SELECT id, employee_code, full_name, role_code, is_first_login, is_active, deleted_at, created_by, created_at
              FROM users
-             WHERE (deleted_at IS NULL OR deleted_at = '')`;
+             WHERE ${
+               showDeleted
+                 ? "(deleted_at IS NOT NULL AND deleted_at != '')"
+                 : "(deleted_at IS NULL OR deleted_at = '')"
+             }`;
   const args: string[] = [];
 
   if (search) {
     sql += ` AND (LOWER(employee_code) LIKE ? OR LOWER(full_name) LIKE ?)`;
     args.push(`%${search}%`, `%${search}%`);
   }
-  sql += ` ORDER BY created_at DESC LIMIT 200`;
+  sql += ` ORDER BY ${showDeleted ? "deleted_at" : "created_at"} DESC LIMIT 200`;
 
   const [res, nextCodes] = await Promise.all([
     db.execute({ sql, args }),
@@ -72,6 +77,7 @@ export async function GET(req: NextRequest) {
       role_label: ROLE_LABELS[roleCode],
       is_first_login: Number(r.is_first_login) === 1,
       is_active: Number(r.is_active) === 1,
+      deleted_at: r.deleted_at ? String(r.deleted_at) : null,
       created_by: r.created_by ? String(r.created_by) : null,
       created_at: String(r.created_at),
     };

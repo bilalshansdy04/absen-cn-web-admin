@@ -11,6 +11,7 @@ import {
   Pencil,
   Trash2,
   History,
+  RotateCcw,
   X,
 } from "lucide-react";
 
@@ -29,6 +30,7 @@ interface UserRow {
   role_label: string;
   is_first_login: boolean;
   is_active: boolean;
+  deleted_at?: string | null;
   created_by: string | null;
 }
 
@@ -39,6 +41,7 @@ export function UsersClient({
 }) {
   const [users, setUsers] = useState<UserRow[]>([]);
   const [search, setSearch] = useState("");
+  const [showDeletedTab, setShowDeletedTab] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const [employeeCode, setEmployeeCode] = useState("");
@@ -170,10 +173,40 @@ export function UsersClient({
     }
   }
 
+  async function handleRestoreUser(u: UserRow) {
+    setNotice(null);
+    setActionLoadingText(`Memulihkan akun ${u.employee_code}...`);
+    try {
+      const res = await fetch(`/api/v1/admin/users/${u.id}/restore`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setNotice({
+          type: "error",
+          text: data.error || "Gagal memulihkan akun.",
+        });
+        return;
+      }
+      setNotice({
+        type: "success",
+        text: data.message || `Akun ${u.employee_code} berhasil dipulihkan.`,
+      });
+      await fetchUsers();
+    } catch {
+      setNotice({ type: "error", text: "Gagal terhubung ke server." });
+    } finally {
+      setActionLoadingText(null);
+    }
+  }
+
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
-      const qs = search.trim() ? `?q=${encodeURIComponent(search.trim())}` : "";
+      const params = new URLSearchParams();
+      if (search.trim()) params.set("q", search.trim());
+      if (showDeletedTab) params.set("deleted", "true");
+      const qs = params.toString() ? `?${params.toString()}` : "";
       const res = await fetch(`/api/v1/admin/users${qs}`);
       if (res.ok) {
         const data = await res.json();
@@ -191,7 +224,7 @@ export function UsersClient({
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [search, showDeletedTab]);
 
   useEffect(() => {
     fetchUsers();
@@ -383,10 +416,34 @@ export function UsersClient({
         </div>
       </form>
 
-      {/* Search & Table */}
+      {/* Search, Tabs & Table */}
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="p-4 border-b border-slate-200">
-          <div className="relative max-w-sm">
+        <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-1 self-start">
+            <button
+              type="button"
+              onClick={() => setShowDeletedTab(false)}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                !showDeletedTab
+                  ? "bg-emerald-600 text-white"
+                  : "text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              Akun Aktif &amp; Nonaktif
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowDeletedTab(true)}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                showDeletedTab
+                  ? "bg-rose-600 text-white"
+                  : "text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              Akun Terhapus
+            </button>
+          </div>
+          <div className="relative w-full sm:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
@@ -465,10 +522,16 @@ export function UsersClient({
                         <div className="font-medium text-slate-900">
                           {u.full_name}
                         </div>
-                        {u.is_first_login && (
-                          <span className="inline-block mt-0.5 text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">
-                            Belum ganti sandi bawaan
+                        {u.deleted_at ? (
+                          <span className="inline-block mt-0.5 text-[11px] px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-medium">
+                            Dihapus: {u.deleted_at}
                           </span>
+                        ) : (
+                          u.is_first_login && (
+                            <span className="inline-block mt-0.5 text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">
+                              Belum ganti sandi bawaan
+                            </span>
+                          )
                         )}
                       </td>
                       <td
@@ -478,17 +541,23 @@ export function UsersClient({
                         {u.role_label}
                       </td>
                       <td data-label="Status" className="px-4 py-3">
-                        <button
-                          disabled={!canManage}
-                          onClick={() => handleToggleActive(u)}
-                          className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer disabled:opacity-40 ${
-                            u.is_active
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-slate-200 text-slate-700"
-                          }`}
-                        >
-                          {u.is_active ? "Aktif" : "Nonaktif"}
-                        </button>
+                        {showDeletedTab ? (
+                          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">
+                            Terhapus
+                          </span>
+                        ) : (
+                          <button
+                            disabled={!canManage}
+                            onClick={() => handleToggleActive(u)}
+                            className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer disabled:opacity-40 ${
+                              u.is_active
+                                ? "bg-emerald-100 text-emerald-800"
+                                : "bg-slate-200 text-slate-700"
+                            }`}
+                          >
+                            {u.is_active ? "Aktif" : "Nonaktif"}
+                          </button>
+                        )}
                       </td>
                       <td
                         data-label="Aksi"
@@ -502,7 +571,17 @@ export function UsersClient({
                             <History className="w-3.5 h-3.5" />
                             Histori
                           </Link>
-                          {canManage && (
+                          {canManage && showDeletedTab && (
+                            <button
+                              type="button"
+                              onClick={() => handleRestoreUser(u)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-medium cursor-pointer"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              Pulihkan
+                            </button>
+                          )}
+                          {canManage && !showDeletedTab && (
                             <>
                               <button
                                 type="button"
