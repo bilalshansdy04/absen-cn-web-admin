@@ -44,6 +44,7 @@ export function UsersClient({
   const [employeeCode, setEmployeeCode] = useState("");
   const [fullName, setFullName] = useState("");
   const [roleCode, setRoleCode] = useState<RoleCode>("fld_member");
+  const [nextCodes, setNextCodes] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
   const [notice, setNotice] = useState<{
@@ -163,6 +164,15 @@ export function UsersClient({
       if (res.ok) {
         const data = await res.json();
         setUsers(data.users || []);
+        if (data.next_codes) {
+          setNextCodes(data.next_codes);
+          setEmployeeCode((prev) => {
+            if (!prev || /^(ADM|ADMW|ADMK|ADMO|CHK)-\d{3}$/.test(prev)) {
+              return data.next_codes[roleCode] || prev;
+            }
+            return prev;
+          });
+        }
       }
     } finally {
       setLoading(false);
@@ -280,15 +290,15 @@ export function UsersClient({
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">
-              ID Karyawan
+              ID Karyawan (Otomatis)
             </label>
             <input
               type="text"
               required
               value={employeeCode}
               onChange={(e) => setEmployeeCode(e.target.value)}
-              placeholder="CHK-001"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 uppercase"
+              placeholder={nextCodes[roleCode] || "CHK-001"}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 font-mono uppercase"
             />
           </div>
           <div className="md:col-span-2">
@@ -310,7 +320,13 @@ export function UsersClient({
             </label>
             <select
               value={roleCode}
-              onChange={(e) => setRoleCode(e.target.value as RoleCode)}
+              onChange={(e) => {
+                const nextRole = e.target.value as RoleCode;
+                setRoleCode(nextRole);
+                if (nextCodes[nextRole]) {
+                  setEmployeeCode(nextCodes[nextRole]);
+                }
+              }}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white"
             >
               <option value="fld_member">

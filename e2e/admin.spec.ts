@@ -68,16 +68,18 @@ test.describe.serial("Web Admin E2E Flow", () => {
     await expect(roleSelect.locator("option")).toHaveCount(5);
 
     // Create Checker (Mobile)
-    await page.getByPlaceholder(/MBR-014|CHK-001/).fill("CHK-014");
+    const codeInput = page.locator("form input").first();
+    await codeInput.fill("CHK-014");
     await page.getByPlaceholder("Budi Santoso").fill("Budi Lapangan");
     await roleSelect.selectOption("fld_member");
     await page.getByRole("button", { name: "Buat Akun" }).click();
     await expect(page.getByText(/jatim123/)).toBeVisible();
 
-    // Create Admin Web (Web)
-    await page.getByPlaceholder(/MBR-014|CHK-001/).fill("WEB-002");
-    await page.getByPlaceholder("Budi Santoso").fill("Siti Admin Web");
+    // Selecting Admin Web auto-fills ADMW-001, then override to WEB-002 for coordinator/admin test
     await roleSelect.selectOption("web_admin");
+    await expect(codeInput).toHaveValue("ADMW-001");
+    await codeInput.fill("WEB-002");
+    await page.getByPlaceholder("Budi Santoso").fill("Siti Admin Web");
     await page.getByRole("button", { name: "Buat Akun" }).click();
     await expect(page.getByText(/jatim123/)).toBeVisible();
 

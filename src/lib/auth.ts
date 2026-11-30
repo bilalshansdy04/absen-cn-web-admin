@@ -35,6 +35,14 @@ export const ROLE_LABELS: Record<RoleCode, string> = {
   fld_member: "Operasional / Checker",
 };
 
+export const ROLE_PREFIXES: Record<RoleCode, string> = {
+  sys_custodian: "ADM",
+  web_admin: "ADMW",
+  fld_office: "ADMK",
+  fld_coord: "ADMO",
+  fld_member: "CHK",
+};
+
 export const AUTH_COOKIE_NAME = "presensi_token";
 
 export interface AuthUser {

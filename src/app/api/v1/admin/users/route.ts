@@ -7,9 +7,38 @@ import {
   MOBILE_WORKER_ROLES,
   requireRole,
   ROLE_LABELS,
+  ROLE_PREFIXES,
   RoleCode,
   WEB_ADMIN_ROLES,
 } from "@/lib/auth";
+import type { Client } from "@libsql/client";
+
+async function computeNextCodes(
+  db: Client
+): Promise<Record<RoleCode, string>> {
+  const res = await db.execute(`SELECT employee_code FROM users`);
+  const maxByPrefix: Record<string, number> = {};
+
+  for (const row of res.rows) {
+    const code = String(row.employee_code || "").trim().toUpperCase();
+    const match = code.match(/^([A-Z]+)-(\d+)$/);
+    if (match) {
+      const prefix = match[1];
+      const num = parseInt(match[2], 10);
+      if (!Number.isNaN(num) && num > (maxByPrefix[prefix] ?? 0)) {
+        maxByPrefix[prefix] = num;
+      }
+    }
+  }
+
+  const nextCodes = {} as Record<RoleCode, string>;
+  for (const role of ALL_ROLE_CODES) {
+    const prefix = ROLE_PREFIXES[role];
+    const nextNum = (maxByPrefix[prefix] ?? 0) + 1;
+    nextCodes[role] = `${prefix}-${String(nextNum).padStart(3, "0")}`;
+  }
+  return nextCodes;
+}
 
 export async function GET(req: NextRequest) {
   const auth = await requireRole(req, WEB_ADMIN_ROLES);
@@ -29,7 +58,10 @@ export async function GET(req: NextRequest) {
   }
   sql += ` ORDER BY created_at DESC LIMIT 200`;
 
-  const res = await db.execute({ sql, args });
+  const [res, nextCodes] = await Promise.all([
+    db.execute({ sql, args }),
+    computeNextCodes(db),
+  ]);
   const users = res.rows.map((r) => {
     const roleCode = String(r.role_code) as RoleCode;
     return {
@@ -45,7 +77,7 @@ export async function GET(req: NextRequest) {
     };
   });
 
-  return NextResponse.json({ users });
+  return NextResponse.json({ users, next_codes: nextCodes });
 }
 
 export async function POST(req: NextRequest) {
@@ -59,22 +91,28 @@ export async function POST(req: NextRequest) {
       role_code?: RoleCode;
     };
 
-    const employeeCode = (body.employee_code || "").trim().toUpperCase();
-    const fullName = (body.full_name || "").trim();
     const requestedRole = body.role_code || "fld_member";
-
-    if (!employeeCode || !fullName) {
-      return NextResponse.json(
-        { error: "ID Karyawan dan Nama Lengkap wajib diisi." },
-        { status: 400 }
-      );
-    }
+    const fullName = (body.full_name || "").trim();
 
     if (!ALL_ROLE_CODES.includes(requestedRole)) {
       return NextResponse.json(
         { error: "Role tidak valid." },
         { status: 400 }
       );
+    }
+
+    if (!fullName) {
+      return NextResponse.json(
+        { error: "Nama Lengkap wajib diisi." },
+        { status: 400 }
+      );
+    }
+
+    const db = await ensureDb();
+    let employeeCode = (body.employee_code || "").trim().toUpperCase();
+    if (!employeeCode) {
+      const nextCodes = await computeNextCodes(db);
+      employeeCode = nextCodes[requestedRole];
     }
 
     // sys_custodian -> semua 5 role; web_admin -> hanya 3 role mobile worker
@@ -91,7 +129,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = await ensureDb();
     const dup = await db.execute({
       sql: `SELECT id FROM users WHERE UPPER(employee_code) = ? LIMIT 1`,
       args: [employeeCode],
