@@ -92,7 +92,7 @@ export async function PATCH(
     }
 
     if (typeof body.full_name === "string") {
-      const nextName = body.full_name.trim();
+      const nextName = body.full_name.trim().toUpperCase();
       if (!nextName) {
         return NextResponse.json(
           { error: "Nama Lengkap tidak boleh kosong." },

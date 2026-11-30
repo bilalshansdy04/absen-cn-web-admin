@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
     };
 
     const requestedRole = body.role_code || "fld_member";
-    const fullName = (body.full_name || "").trim();
+    const fullName = (body.full_name || "").trim().toUpperCase();
 
     if (!ALL_ROLE_CODES.includes(requestedRole)) {
       return NextResponse.json(

@@ -64,6 +64,10 @@ export function UsersClient({
   const [deleting, setDeleting] = useState(false);
   const deleteDialogRef = useRef<HTMLDialogElement | null>(null);
 
+  const [actionLoadingText, setActionLoadingText] = useState<string | null>(
+    null
+  );
+
   useEffect(() => {
     const d = editDialogRef.current;
     if (!d) return;
@@ -97,10 +101,11 @@ export function UsersClient({
     if (!editingUser) return;
     setNotice(null);
     setSavingEdit(true);
+    setActionLoadingText("Menyimpan perubahan akun...");
     try {
       const payload: Record<string, string> = {
         employee_code: editCode.trim().toUpperCase(),
-        full_name: editName.trim(),
+        full_name: editName.trim().toUpperCase(),
         role_code: editRole,
       };
       if (editPassword.trim().length > 0) {
@@ -114,7 +119,10 @@ export function UsersClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setNotice({ type: "error", text: data.error || "Gagal menyimpan perubahan." });
+        setNotice({
+          type: "error",
+          text: data.error || "Gagal menyimpan perubahan.",
+        });
         return;
       }
       setNotice({
@@ -122,11 +130,12 @@ export function UsersClient({
         text: `Data akun ${payload.employee_code} berhasil diperbarui.`,
       });
       setEditingUser(null);
-      fetchUsers();
+      await fetchUsers();
     } catch {
       setNotice({ type: "error", text: "Gagal terhubung ke server." });
     } finally {
       setSavingEdit(false);
+      setActionLoadingText(null);
     }
   }
 
@@ -134,13 +143,17 @@ export function UsersClient({
     if (!deletingUser) return;
     setNotice(null);
     setDeleting(true);
+    setActionLoadingText("Menghapus akun (soft delete)...");
     try {
       const res = await fetch(`/api/v1/admin/users/${deletingUser.id}`, {
         method: "DELETE",
       });
       const data = await res.json();
       if (!res.ok) {
-        setNotice({ type: "error", text: data.error || "Gagal menghapus akun." });
+        setNotice({
+          type: "error",
+          text: data.error || "Gagal menghapus akun.",
+        });
         return;
       }
       setNotice({
@@ -148,11 +161,12 @@ export function UsersClient({
         text: data.message || `Akun ${deletingUser.employee_code} dihapus.`,
       });
       setDeletingUser(null);
-      fetchUsers();
+      await fetchUsers();
     } catch {
       setNotice({ type: "error", text: "Gagal terhubung ke server." });
     } finally {
       setDeleting(false);
+      setActionLoadingText(null);
     }
   }
 
@@ -187,13 +201,14 @@ export function UsersClient({
     e.preventDefault();
     setNotice(null);
     setSubmitting(true);
+    setActionLoadingText("Menambahkan akun baru...");
     try {
       const res = await fetch("/api/v1/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           employee_code: employeeCode.trim().toUpperCase(),
-          full_name: fullName.trim(),
+          full_name: fullName.trim().toUpperCase(),
           role_code: roleCode,
         }),
       });
@@ -208,11 +223,12 @@ export function UsersClient({
       });
       setEmployeeCode("");
       setFullName("");
-      fetchUsers();
+      await fetchUsers();
     } catch {
       setNotice({ type: "error", text: "Gagal terhubung ke server." });
     } finally {
       setSubmitting(false);
+      setActionLoadingText(null);
     }
   }
 
@@ -236,19 +252,27 @@ export function UsersClient({
 
   async function handleResetPassword(u: UserRow) {
     setNotice(null);
-    const res = await fetch(`/api/v1/admin/users/${u.id}/reset-password`, {
-      method: "POST",
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setNotice({ type: "error", text: data.error || "Gagal reset sandi." });
-      return;
+    setActionLoadingText(`Mereset kata sandi ${u.employee_code}...`);
+    try {
+      const res = await fetch(`/api/v1/admin/users/${u.id}/reset-password`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setNotice({
+          type: "error",
+          text: data.error || "Gagal reset sandi.",
+        });
+        return;
+      }
+      setNotice({
+        type: "success",
+        text: `Kata sandi ${u.employee_code} direset ke: ${data.default_password}`,
+      });
+      await fetchUsers();
+    } finally {
+      setActionLoadingText(null);
     }
-    setNotice({
-      type: "success",
-      text: `Kata sandi ${u.employee_code} direset ke: ${data.default_password}`,
-    });
-    fetchUsers();
   }
 
   return (
@@ -309,9 +333,9 @@ export function UsersClient({
               type="text"
               required
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Budi Santoso"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900"
+              onChange={(e) => setFullName(e.target.value.toUpperCase())}
+              placeholder="BUDI SANTOSO"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 uppercase"
             />
           </div>
           <div>
@@ -564,8 +588,8 @@ export function UsersClient({
                   type="text"
                   required
                   value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900"
+                  onChange={(e) => setEditName(e.target.value.toUpperCase())}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 uppercase"
                 />
               </div>
               <div>
@@ -669,6 +693,29 @@ export function UsersClient({
           </div>
         )}
       </dialog>
+
+      {/* Modal Loading Aksi User */}
+      {actionLoadingText && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-live="polite"
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 px-8 py-6 flex flex-col items-center gap-3 min-w-[230px]">
+            <progress
+              aria-label={actionLoadingText}
+              className="loading-spinner"
+            />
+            <div className="text-sm font-bold text-slate-900 text-center">
+              {actionLoadingText}
+            </div>
+            <div className="text-xs text-slate-500">
+              Mohon tunggu sebentar
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

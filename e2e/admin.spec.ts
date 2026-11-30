@@ -70,7 +70,7 @@ test.describe.serial("Web Admin E2E Flow", () => {
     // Create Checker (Mobile)
     const codeInput = page.locator("form input").first();
     await codeInput.fill("CHK-014");
-    await page.getByPlaceholder("Budi Santoso").fill("Budi Lapangan");
+    await page.getByPlaceholder(/Budi Santoso/i).fill("Budi Lapangan");
     await roleSelect.selectOption("fld_member");
     await page.getByRole("button", { name: "Buat Akun" }).click();
     await expect(page.getByText(/jatim123/)).toBeVisible();
@@ -79,7 +79,7 @@ test.describe.serial("Web Admin E2E Flow", () => {
     await roleSelect.selectOption("web_admin");
     await expect(codeInput).toHaveValue("ADMW-001");
     await codeInput.fill("WEB-002");
-    await page.getByPlaceholder("Budi Santoso").fill("Siti Admin Web");
+    await page.getByPlaceholder(/Budi Santoso/i).fill("Siti Admin Web");
     await page.getByRole("button", { name: "Buat Akun" }).click();
     await expect(page.getByText(/jatim123/)).toBeVisible();
 
