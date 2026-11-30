@@ -173,5 +173,11 @@ test.describe.serial("Web Admin E2E Flow", () => {
 
     await page.getByRole("link", { name: "Manajemen Akun" }).first().click();
     await expect(page.locator("form select option")).toHaveCount(3);
+    await expect(
+      page.getByRole("button", { name: "Akun Terhapus" })
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Hapus" })
+    ).toHaveCount(0);
   });
 });

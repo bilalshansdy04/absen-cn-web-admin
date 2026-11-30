@@ -46,7 +46,9 @@ export async function GET(req: NextRequest) {
 
   const db = await ensureDb();
   const search = (req.nextUrl.searchParams.get("q") || "").trim().toLowerCase();
-  const showDeleted = req.nextUrl.searchParams.get("deleted") === "true";
+  const showDeleted =
+    req.nextUrl.searchParams.get("deleted") === "true" &&
+    auth.user.role_code === "sys_custodian";
 
   let sql = `SELECT id, employee_code, full_name, role_code, is_first_login, is_active, deleted_at, created_by, created_at
              FROM users

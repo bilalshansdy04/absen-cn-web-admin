@@ -170,7 +170,7 @@ export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireRole(req, WEB_ADMIN_ROLES);
+  const auth = await requireRole(req, ["sys_custodian"]);
   if ("error" in auth) return auth.error;
 
   const { id } = await context.params;

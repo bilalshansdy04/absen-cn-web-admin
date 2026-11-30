@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureDb } from "@/lib/db";
-import {
-  MOBILE_WORKER_ROLES,
-  requireRole,
-  RoleCode,
-  WEB_ADMIN_ROLES,
-} from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireRole(req, WEB_ADMIN_ROLES);
+  const auth = await requireRole(req, ["sys_custodian"]);
   if ("error" in auth) return auth.error;
 
   const { id } = await context.params;
@@ -27,17 +22,6 @@ export async function POST(
     return NextResponse.json(
       { error: "Akun terhapus tidak ditemukan." },
       { status: 404 }
-    );
-  }
-
-  const targetRole = String(row.role_code) as RoleCode;
-  if (
-    auth.user.role_code === "web_admin" &&
-    !MOBILE_WORKER_ROLES.includes(targetRole)
-  ) {
-    return NextResponse.json(
-      { error: "Admin Web hanya dapat memulihkan akun lapangan." },
-      { status: 403 }
     );
   }
 

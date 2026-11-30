@@ -419,30 +419,32 @@ export function UsersClient({
       {/* Search, Tabs & Table */}
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-1 self-start">
-            <button
-              type="button"
-              onClick={() => setShowDeletedTab(false)}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
-                !showDeletedTab
-                  ? "bg-emerald-600 text-white"
-                  : "text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              Akun Aktif &amp; Nonaktif
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowDeletedTab(true)}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
-                showDeletedTab
-                  ? "bg-rose-600 text-white"
-                  : "text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              Akun Terhapus
-            </button>
-          </div>
+          {currentUserRole === "sys_custodian" && (
+            <div className="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-1 self-start">
+              <button
+                type="button"
+                onClick={() => setShowDeletedTab(false)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                  !showDeletedTab
+                    ? "bg-emerald-600 text-white"
+                    : "text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                Akun Aktif &amp; Nonaktif
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowDeletedTab(true)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                  showDeletedTab
+                    ? "bg-rose-600 text-white"
+                    : "text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                Akun Terhapus
+              </button>
+            </div>
+          )}
           <div className="relative w-full sm:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
@@ -599,14 +601,16 @@ export function UsersClient({
                                 <KeyRound className="w-3.5 h-3.5" />
                                 Reset Sandi
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => setDeletingUser(u)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                Hapus
-                              </button>
+                              {currentUserRole === "sys_custodian" && (
+                                <button
+                                  type="button"
+                                  onClick={() => setDeletingUser(u)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  Hapus
+                                </button>
+                              )}
                             </>
                           )}
                         </div>
